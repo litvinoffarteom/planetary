@@ -69,7 +69,7 @@ public class Main {
 
         glfwSetCursorPosCallback(window, (w, xpos, ypos) -> {
             if (dragging[0]) {
-                camera.rotate((xpos - lastCursor[0]) * 0.005, (ypos - lastCursor[1]) * 0.005);
+                camera.rotate(-(xpos - lastCursor[0]) * 0.005, (ypos - lastCursor[1]) * 0.005);
             }
             lastCursor[0] = xpos;
             lastCursor[1] = ypos;
