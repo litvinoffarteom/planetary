@@ -64,12 +64,6 @@ public class SceneRenderer implements AutoCloseable {
     private static final int ORBIT_SEGMENTS = 256;
     private static final int STAR_COUNT = 1200;
     private static final double STAR_RADIUS = 1.5e13;
-    // Physical radii are tiny compared to orbital distances and span ~300x
-    // (Sun vs Mercury). Compress with a fourth root so every body stays visible
-    // while keeping the real size ordering (Sun > Jupiter > ... > Mercury).
-    private static final double EARTH_RADIUS = 6.371e6;
-    private static final double EARTH_VISUAL_RADIUS = 8.0e9;
-    private static final double RADIUS_EXPONENT = 0.25;
 
     private final ShaderProgram bodyShader;
     private final ShaderProgram lineShader;

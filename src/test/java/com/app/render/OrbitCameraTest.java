@@ -76,6 +76,8 @@ class OrbitCameraTest {
                         + position.getZ() * position.getZ());
         assertTrue(distance >= 2.0e7, "distance should stay above the minimum zoom");
         assertTrue(distance <= 2.0e13, "distance should stay below the maximum zoom");
+        assertTrue(distance > body.getRadius(),
+                "camera should sit outside the body's visual radius");
     }
 
     @Test

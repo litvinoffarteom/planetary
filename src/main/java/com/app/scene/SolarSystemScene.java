@@ -41,12 +41,12 @@ public class SolarSystemScene {
                 new Vector3D(0, 0, speed),
                 color
         );
-        objects.add(planet);
         planets.add(planet);
         register(planet);
     }
 
     private void register(SpaceObject object) {
+        objects.add(object);
         objectsByName.put(object.getName(), object);
     }
 

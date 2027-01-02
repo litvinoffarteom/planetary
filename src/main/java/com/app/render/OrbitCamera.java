@@ -7,9 +7,9 @@ import com.app.utility.Vector3D;
 public class OrbitCamera {
     private static final double MIN_DISTANCE = 2.0e7;
     private static final double MAX_DISTANCE = 2.0e13;
-    // Keeps a followed body inside the frustum: the distance is derived from the
-    // body radius so switching focus never loses the object off screen.
-    private static final double FRAMING_DISTANCE_FACTOR = 12.0;
+    // Frames a followed body from outside its (compressed) visual radius so it is
+    // never clipped by the camera or lost off screen.
+    private static final double FRAMING_DISTANCE_FACTOR = 6.0;
 
     private double yaw = 0.6;
     private double pitch = 0.55;
