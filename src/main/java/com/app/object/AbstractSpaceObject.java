@@ -46,6 +46,14 @@ public class AbstractSpaceObject {
         this.acceleration = new Vector3D(ax, ay, az);
     }
 
+    public void addForce(Vector3D force) {
+        // Accumulate acceleration from multiple forces: a += F / m
+        double ax = acceleration.getX() + force.getX() / mass;
+        double ay = acceleration.getY() + force.getY() / mass;
+        double az = acceleration.getZ() + force.getZ() / mass;
+        this.acceleration = new Vector3D(ax, ay, az);
+    }
+
     public void update(double deltaTime) {
         // Update velocity: v = v0 + a * dt
         double newVx = velocity.getX() + acceleration.getX() * deltaTime;
@@ -83,8 +91,8 @@ public class AbstractSpaceObject {
         double fy = forceMagnitude * (dy / distance);
         double fz = forceMagnitude * (dz / distance);
 
-        // Apply the force to this object
-        applyForce(new Vector3D(fx, fy, fz));
+        // Accumulate the force on this object
+        addForce(new Vector3D(fx, fy, fz));
     }
 
     public Vector3D getVelocity() {

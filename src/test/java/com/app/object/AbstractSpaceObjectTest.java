@@ -67,6 +67,28 @@ class AbstractSpaceObjectTest {
     }
 
     @Test
+    void addForceAccumulatesAcceleration() {
+        AbstractSpaceObject object = new AbstractSpaceObject("Probe", 4, 1);
+
+        object.addForce(new Vector3D(8, -12, 0));
+        object.addForce(new Vector3D(4, 4, 8));
+
+        assertVectorEquals(3, -2, 2, object.getAcceleration(), EPS);
+    }
+
+    @Test
+    void gravitationalForcesFromMultipleBodiesAccumulate() {
+        AbstractSpaceObject object = new AbstractSpaceObject("A", 2, 1);
+        AbstractSpaceObject b = new AbstractSpaceObject("B", 5, 1, new Vector3D(10, 0, 0));
+        AbstractSpaceObject c = new AbstractSpaceObject("C", 5, 1, new Vector3D(-10, 0, 0));
+
+        object.applyGravitationalForce(b);
+        object.applyGravitationalForce(c);
+
+        assertVectorEquals(0, 0, 0, object.getAcceleration(), GRAVITY_EPS);
+    }
+
+    @Test
     void applyZeroForceProducesZeroAcceleration() {
         AbstractSpaceObject object = new AbstractSpaceObject("Probe", 2, 1);
 
