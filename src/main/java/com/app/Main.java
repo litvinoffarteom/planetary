@@ -3,6 +3,8 @@ package com.app;
 import com.app.render.OrbitCamera;
 import com.app.render.SceneRenderer;
 import com.app.scene.SolarSystemScene;
+import com.app.ui.ImGuiLayer;
+import com.app.ui.SceneMenu;
 import org.lwjgl.Version;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL;
@@ -44,31 +46,45 @@ public class Main {
 
         SolarSystemScene scene = new SolarSystemScene();
         OrbitCamera camera = new OrbitCamera();
+        SceneMenu menu = new SceneMenu(scene, camera);
+        ImGuiLayer imgui = new ImGuiLayer(window);
         boolean[] dragging = {false};
         double[] lastCursor = {0.0, 0.0};
 
-        // Keys 1-9 attach the camera to a body (1 = Sun, 2 = Mercury, ...), 0 detaches it.
+        // The menu owns the object selection: Tab cycles through every object, F1 toggles the panel
+        // and F2 releases the camera. Keys 1-9 stay as direct shortcuts for the first nine objects,
+        // 0 detaches the camera.
         glfwSetKeyCallback(window, (w, key, scancode, action, mods) -> {
-            if (action != GLFW_PRESS) {
+            if (action != GLFW_PRESS || imgui.isKeyboardCaptured()) {
                 return;
             }
             if (key == GLFW_KEY_ESCAPE) {
                 glfwSetWindowShouldClose(w, true);
+            } else if (key == GLFW_KEY_TAB) {
+                menu.selectNext();
+            } else if (key == GLFW_KEY_F1) {
+                menu.toggleInspector();
+            } else if (key == GLFW_KEY_F2) {
+                menu.selectNone();
             } else if (key == GLFW_KEY_0) {
-                camera.stopFollowing();
+                menu.selectNone();
             } else if (key >= GLFW_KEY_1 && key <= GLFW_KEY_9) {
-                camera.follow(scene.getObjects().get(key - GLFW_KEY_1));
+                menu.select(key - GLFW_KEY_1);
             }
         });
 
+        // Camera control is ignored while the UI owns the mouse, so dragging a widget never orbits the scene.
         glfwSetMouseButtonCallback(window, (w, button, action, mods) -> {
+            if (imgui.isMouseCaptured()) {
+                return;
+            }
             if (button == GLFW_MOUSE_BUTTON_LEFT) {
                 dragging[0] = action == GLFW_PRESS;
             }
         });
 
         glfwSetCursorPosCallback(window, (w, xpos, ypos) -> {
-            if (dragging[0]) {
+            if (dragging[0] && !imgui.isMouseCaptured()) {
                 camera.rotate(-(xpos - lastCursor[0]) * 0.005, (ypos - lastCursor[1]) * 0.005);
             }
             lastCursor[0] = xpos;
@@ -76,6 +92,9 @@ public class Main {
         });
 
         glfwSetScrollCallback(window, (w, xoffset, yoffset) -> {
+            if (imgui.isMouseCaptured()) {
+                return;
+            }
             camera.zoom(yoffset > 0 ? 0.9 : 1.1);
         });
 
@@ -84,8 +103,10 @@ public class Main {
         GL.createCapabilities();
         glfwShowWindow(window);
 
+        // Initialised after the callbacks above, because the ImGui backend chains to them.
+        imgui.init();
+
         SceneRenderer renderer = new SceneRenderer();
-        camera.follow(scene.getEarth());
 
         double lastTime = glfwGetTime();
         while (!glfwWindowShouldClose(window)) {
@@ -105,10 +126,15 @@ public class Main {
                     : 1.0f;
             renderer.render(scene, camera, aspect);
 
+            imgui.newFrame();
+            menu.draw();
+            imgui.render(framebufferWidth[0], framebufferHeight[0]);
+
             glfwSwapBuffers(window);
             glfwPollEvents();
         }
 
+        imgui.close();
         renderer.close();
         glfwDestroyWindow(window);
         glfwTerminate();

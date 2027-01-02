@@ -144,11 +144,9 @@ public class SceneRenderer implements AutoCloseable {
 
         for (SpaceObject planet : scene.getPlanets()) {
             Vector3D position = planet.getPosition();
-            double radius = Math.sqrt(
-                    (position.getX() - sunPosition.getX()) * (position.getX() - sunPosition.getX())
-                            + (position.getY() - sunPosition.getY()) * (position.getY() - sunPosition.getY())
-                            + (position.getZ() - sunPosition.getZ()) * (position.getZ() - sunPosition.getZ())
-            );
+            double dx = position.getX() - sunPosition.getX();
+            double dz = position.getZ() - sunPosition.getZ();
+            double radius = Math.sqrt(dx * dx + dz * dz);
             if (radius <= 0.0) {
                 continue;
             }
